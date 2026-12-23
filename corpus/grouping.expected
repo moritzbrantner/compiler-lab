@@ -1,0 +1,9 @@
+Statement `-(value + 2) * +3;`
+  Multiply `-(value + 2) * +3`
+    Negate `-(value + 2)`
+      Group `(value + 2)`
+        Add `value + 2`
+          Name `value`
+          Number `2`
+    Plus sign `+3`
+      Number `3`

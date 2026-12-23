@@ -19,8 +19,10 @@ Before a slice is integrated, run:
 
 ```text
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-targets --all-features
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-targets --all-features
+./scripts/performance.py check
+./scripts/build-wasm.sh && cd web && bun install && bun run check && bun run test:browser
 ```
 
 Add focused regression tests for semantic changes. Prefer tests that prove stable spans, IDs, diagnostics and replayable outputs over broad snapshots.
@@ -28,3 +30,13 @@ Add focused regression tests for semantic changes. Prefer tests that prove stabl
 ## Performance evidence
 
 Do not start with micro-optimizations or arbitrary timing budgets. First make multiplicative costs observable: source/IR bytes copied, materializations, node/pass visits, repeated analyses and allocation-heavy boundaries. Runtime budgets should come after repeated representative measurements.
+
+`performance.py check` compares sizes and counts with `.performance/results.json`. Run `update` only for an intended change and explain the difference in the pull request.
+
+## Website
+
+`web/` uses the stack shared by all labs: a Next.js static export with React, TypeScript, Tailwind 4 and `@moritzbrantner/ui`, and Bun for installs, scripts and unit tests. Next.js prerenders the pages. The shared frame is described in [project sites](https://github.com/moritzbrantner/ui/blob/main/docs/project-sites.md). `web/wasm/` is generated.
+
+Every token, decision, tree and error on the site comes from the Rust compiler through `crates/compiler-lab-wasm`. Do not reimplement any of it in TypeScript.
+
+`web/test/journeys/model.ts` states what visitors can do and must see. It imports nothing from the site. Playwright runs journeys generated from it, so extend the model with each new page or control.

@@ -1,0 +1,28 @@
+@import "@moritzbrantner/ui/studio/styles.css";
+@import "@moritzbrantner/ui/component-sources.css";
+
+:root {
+  --code-keyword: #7c3aed;
+  --code-number: #0f766e;
+  --series-1: #257de0;
+  --series-2: #f47230;
+}
+
+.dark {
+  --code-keyword: #b79cff;
+  --code-number: #5fd4c4;
+  --series-1: #338ced;
+  --series-2: #e76624;
+}
+
+[data-token="keyword"] {
+  color: var(--code-keyword);
+}
+
+[data-token="number"] {
+  color: var(--code-number);
+}
+
+[data-token="symbol"] {
+  color: var(--muted-foreground);
+}

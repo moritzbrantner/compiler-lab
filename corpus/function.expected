@@ -1,0 +1,16 @@
+Function `fn area(width: number, height: number) -> number {     let border = 2 * 1; // both sides     return (width - border) * (height - border); }`
+  Block `{     let border = 2 * 1; // both sides     return (width - border) * (height - border); }`
+    Let `let border = 2 * 1;`
+      Multiply `2 * 1`
+        Number `2`
+        Number `1`
+    Return `return (width - border) * (height - border);`
+      Multiply `(width - border) * (height - border)`
+        Group `(width - border)`
+          Subtract `width - border`
+            Name `width`
+            Name `border`
+        Group `(height - border)`
+          Subtract `height - border`
+            Name `height`
+            Name `border`

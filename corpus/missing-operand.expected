@@ -1,0 +1,5 @@
+PARSE001: expected expression
+ --> 1:17
+  |
+1 | let total = 1 + ;
+  |                 ^

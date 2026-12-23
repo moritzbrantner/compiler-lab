@@ -1,0 +1,10 @@
+LEX001: unexpected character
+ --> 1:5
+  |
+1 | let π = 3;
+  |     ^
+PARSE101: expected binding name
+ --> 1:7
+  |
+1 | let π = 3;
+  |       ^

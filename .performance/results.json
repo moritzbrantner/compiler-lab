@@ -1,0 +1,212 @@
+[
+  {
+    "id": "short-names",
+    "results": [
+      {
+        "copied_bytes": 0,
+        "decisions": 40,
+        "expressions": 88,
+        "functions": 8,
+        "method": "spans",
+        "source_bytes": 728,
+        "token_bytes": 3180,
+        "tokens": 265
+      },
+      {
+        "copied_bytes": 480,
+        "decisions": 40,
+        "expressions": 88,
+        "functions": 8,
+        "method": "copies",
+        "source_bytes": 728,
+        "token_bytes": 8960,
+        "tokens": 265
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 80,
+        "expressions": 176,
+        "functions": 16,
+        "method": "spans",
+        "source_bytes": 1456,
+        "token_bytes": 6348,
+        "tokens": 529
+      },
+      {
+        "copied_bytes": 960,
+        "decisions": 80,
+        "expressions": 176,
+        "functions": 16,
+        "method": "copies",
+        "source_bytes": 1456,
+        "token_bytes": 17888,
+        "tokens": 529
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 160,
+        "expressions": 352,
+        "functions": 32,
+        "method": "spans",
+        "source_bytes": 2912,
+        "token_bytes": 12684,
+        "tokens": 1057
+      },
+      {
+        "copied_bytes": 1920,
+        "decisions": 160,
+        "expressions": 352,
+        "functions": 32,
+        "method": "copies",
+        "source_bytes": 2912,
+        "token_bytes": 35744,
+        "tokens": 1057
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 320,
+        "expressions": 704,
+        "functions": 64,
+        "method": "spans",
+        "source_bytes": 5824,
+        "token_bytes": 25356,
+        "tokens": 2113
+      },
+      {
+        "copied_bytes": 3840,
+        "decisions": 320,
+        "expressions": 704,
+        "functions": 64,
+        "method": "copies",
+        "source_bytes": 5824,
+        "token_bytes": 71456,
+        "tokens": 2113
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 640,
+        "expressions": 1408,
+        "functions": 128,
+        "method": "spans",
+        "source_bytes": 11648,
+        "token_bytes": 50700,
+        "tokens": 4225
+      },
+      {
+        "copied_bytes": 7680,
+        "decisions": 640,
+        "expressions": 1408,
+        "functions": 128,
+        "method": "copies",
+        "source_bytes": 11648,
+        "token_bytes": 142880,
+        "tokens": 4225
+      }
+    ]
+  },
+  {
+    "id": "long-names",
+    "results": [
+      {
+        "copied_bytes": 0,
+        "decisions": 40,
+        "expressions": 88,
+        "functions": 8,
+        "method": "spans",
+        "source_bytes": 2000,
+        "token_bytes": 3180,
+        "tokens": 265
+      },
+      {
+        "copied_bytes": 1752,
+        "decisions": 40,
+        "expressions": 88,
+        "functions": 8,
+        "method": "copies",
+        "source_bytes": 2000,
+        "token_bytes": 10232,
+        "tokens": 265
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 80,
+        "expressions": 176,
+        "functions": 16,
+        "method": "spans",
+        "source_bytes": 4000,
+        "token_bytes": 6348,
+        "tokens": 529
+      },
+      {
+        "copied_bytes": 3504,
+        "decisions": 80,
+        "expressions": 176,
+        "functions": 16,
+        "method": "copies",
+        "source_bytes": 4000,
+        "token_bytes": 20432,
+        "tokens": 529
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 160,
+        "expressions": 352,
+        "functions": 32,
+        "method": "spans",
+        "source_bytes": 8000,
+        "token_bytes": 12684,
+        "tokens": 1057
+      },
+      {
+        "copied_bytes": 7008,
+        "decisions": 160,
+        "expressions": 352,
+        "functions": 32,
+        "method": "copies",
+        "source_bytes": 8000,
+        "token_bytes": 40832,
+        "tokens": 1057
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 320,
+        "expressions": 704,
+        "functions": 64,
+        "method": "spans",
+        "source_bytes": 16000,
+        "token_bytes": 25356,
+        "tokens": 2113
+      },
+      {
+        "copied_bytes": 14016,
+        "decisions": 320,
+        "expressions": 704,
+        "functions": 64,
+        "method": "copies",
+        "source_bytes": 16000,
+        "token_bytes": 81632,
+        "tokens": 2113
+      },
+      {
+        "copied_bytes": 0,
+        "decisions": 640,
+        "expressions": 1408,
+        "functions": 128,
+        "method": "spans",
+        "source_bytes": 32000,
+        "token_bytes": 50700,
+        "tokens": 4225
+      },
+      {
+        "copied_bytes": 28032,
+        "decisions": 640,
+        "expressions": 1408,
+        "functions": 128,
+        "method": "copies",
+        "source_bytes": 32000,
+        "token_bytes": 163232,
+        "tokens": 4225
+      }
+    ]
+  }
+]

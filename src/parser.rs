@@ -1,10 +1,14 @@
 use crate::{
     BinaryOperator, BlockId, BlockNode, Diagnostic, ExprId, ExprKind, ExprNode, ExpressionTree,
     FunctionId, FunctionNode, Lexed, Parameter, ProgramItem, ProgramTree, Span, StmtId, StmtKind,
-    StmtNode, Token, TokenKind, UnaryOperator,
+    StmtNode, Token, TokenKind, TraceStep, UnaryOperator,
+    trace::{Comparison, Observer, Untraced},
 };
 
 const PREFIX_BINDING_POWER: u8 = 5;
+
+/// Groups, prefix operators and blocks recurse, so their depth is bounded to protect the stack.
+const MAXIMUM_NESTING: u32 = 128;
 
 /// The syntax result for one full expression source unit.
 ///
@@ -65,9 +69,18 @@ pub fn parse_program(lexed: &Lexed<'_>) -> ParsedProgram {
     Parser::new(lexed.tokens()).run_program()
 }
 
-struct Parser<'tokens> {
+/// Parses like [`parse_program`] and also records every binding-power decision and formed node.
+pub fn trace_program(lexed: &Lexed<'_>) -> (ParsedProgram, Vec<TraceStep>) {
+    let mut steps = Vec::new();
+    let parsed = Parser::observed(lexed.tokens(), &mut steps).run_program();
+    (parsed, steps)
+}
+
+struct Parser<'tokens, O = Untraced> {
     tokens: &'tokens [Token],
     current: usize,
+    nesting: u32,
+    observer: O,
     expressions: Vec<ExprNode>,
     statements: Vec<StmtNode>,
     blocks: Vec<BlockNode>,
@@ -80,9 +93,17 @@ struct Parser<'tokens> {
 
 impl<'tokens> Parser<'tokens> {
     fn new(tokens: &'tokens [Token]) -> Self {
+        Self::observed(tokens, Untraced)
+    }
+}
+
+impl<'tokens, O: Observer> Parser<'tokens, O> {
+    fn observed(tokens: &'tokens [Token], observer: O) -> Self {
         Self {
             tokens,
             current: 0,
+            nesting: 0,
+            observer,
             expressions: Vec::new(),
             statements: Vec::new(),
             blocks: Vec::new(),
@@ -284,7 +305,29 @@ impl<'tokens> Parser<'tokens> {
         Some(self.push_statement(StmtKind::Expression { expression }, span))
     }
 
+    /// Runs one nested construct, or reports it when the nesting limit is reached.
+    fn nested<T>(&mut self, parse: impl FnOnce(&mut Self) -> Option<T>) -> Option<T> {
+        if self.nesting == MAXIMUM_NESTING {
+            self.diagnostics.push(Diagnostic::new(
+                "PARSE004",
+                "nested too deeply",
+                self.current().span(),
+            ));
+            // Everything inside would only repeat this error.
+            self.current = self.tokens.len() - 1;
+            return None;
+        }
+        self.nesting += 1;
+        let result = parse(self);
+        self.nesting -= 1;
+        result
+    }
+
     fn parse_block(&mut self) -> Option<BlockId> {
+        self.nested(Self::parse_block_contents)
+    }
+
+    fn parse_block_contents(&mut self) -> Option<BlockId> {
         let left_brace = self.expect(TokenKind::LeftBrace, "PARSE111", "expected `{`")?;
         let mut statements = Vec::new();
 
@@ -322,7 +365,14 @@ impl<'tokens> Parser<'tokens> {
         while let Some((left_binding_power, right_binding_power, operator)) =
             infix_binding_power(self.current().kind())
         {
-            if left_binding_power < minimum_binding_power {
+            let taken = left_binding_power >= minimum_binding_power;
+            self.observer.compared(Comparison {
+                operator: self.current().span(),
+                binding_power: left_binding_power,
+                minimum: minimum_binding_power,
+                taken,
+            });
+            if !taken {
                 break;
             }
 
@@ -346,6 +396,10 @@ impl<'tokens> Parser<'tokens> {
     }
 
     fn parse_prefix(&mut self) -> Option<ExprId> {
+        self.nested(Self::parse_operand)
+    }
+
+    fn parse_operand(&mut self) -> Option<ExprId> {
         let token = self.current();
 
         match token.kind() {
@@ -471,7 +525,9 @@ impl<'tokens> Parser<'tokens> {
 
     fn push_expression(&mut self, kind: ExprKind, span: Span) -> ExprId {
         let id = ExprId::from_index(self.expressions.len());
-        self.expressions.push(ExprNode::new(kind, span));
+        let node = ExprNode::new(kind, span);
+        self.expressions.push(node);
+        self.observer.formed(node);
         id
     }
 

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { Costs } from "../../components/costs";
+import { Benchmarks } from "../../components/benchmarks";
 
 export const metadata: Metadata = {
-  title: "Costs",
+  title: "Benchmarks",
   description: "What a compiler saves by remembering places instead of copying words.",
 };
 
 export default function Page() {
-  return <Costs />;
+  return <Benchmarks />;
 }

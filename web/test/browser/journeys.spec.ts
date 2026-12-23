@@ -39,7 +39,7 @@ async function expectState(page: Page, state: State) {
   await expect(page.getByRole("main").locator('[aria-pressed="true"]')).toHaveText(
     shown.pressed ? [shown.pressed] : [],
   );
-  if (!address.startsWith("/costs/")) {
+  if (!address.startsWith("/benchmarks/")) {
     await expect(page.getByRole("region", { name: "Tokens" })).toBeVisible();
     await expect(page.getByRole("status")).toHaveText(shown.says ? [shown.says] : []);
     await expect(page.getByRole("region", { name: "Tree" })).toHaveCount(shown.errors ? 0 : 1);
@@ -75,6 +75,6 @@ test("a broken link shows the default instead of failing", async ({ page }) => {
   await page.goto("./?example=nope&step=999");
   await expect(page.locator('main [aria-pressed="true"]')).toHaveText("Times before plus");
   await expect(page.getByRole("status")).toHaveText("Formed Subtract: 1 + 2 * 3 - 4");
-  await page.goto("costs/?workload=nope");
+  await page.goto("benchmarks/?workload=nope");
   await expect(page.locator('main [aria-pressed="true"]')).toHaveText("Short names");
 });

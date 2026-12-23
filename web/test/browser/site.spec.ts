@@ -54,3 +54,22 @@ test("the page links to the other labs", async ({ page }) => {
     page.getByRole("dialog", { name: "Labs" }).getByRole("link", { name: /Cloth Lab/ }),
   ).toHaveAttribute("href", "https://moritzbrantner.github.io/cloth-lab/");
 });
+
+test("a benchmark chart reads out the numbers of the table", async ({ page }) => {
+  await page.goto("benchmarks/");
+  const surface = page.getByRole("region", { name: "Bytes copied" });
+  const legend = surface.locator("figcaption");
+
+  for (const line of await surface.locator("polyline").all()) {
+    await expect(line).not.toHaveCSS("stroke", "none");
+  }
+  await surface.getByRole("slider").press("Home");
+  await expect(legend).toContainText("Functions 8");
+  await surface.getByRole("slider").press("End");
+  await expect(legend).toContainText("Functions 128");
+  const largest = page.getByRole("row").filter({ has: page.locator('td:text-is("128")') });
+  await expect(largest).toHaveCount(2);
+  for (const bytes of await largest.locator("td:last-child").allInnerTexts()) {
+    await expect(legend).toContainText(bytes);
+  }
+});

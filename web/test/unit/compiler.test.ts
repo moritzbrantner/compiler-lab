@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 
 import { analyzeSource, describeStep, readStep } from "../../lib/compiler";
-import { workloads } from "../../lib/costs";
+import { workloads } from "../../lib/benchmarks";
 import { labels } from "../../lib/examples";
 import { initSync } from "../../wasm/compiler_lab_wasm.js";
 

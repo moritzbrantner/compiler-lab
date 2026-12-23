@@ -1,0 +1,8 @@
+Statement `1 + 2 * 3 - 4;`
+  Subtract `1 + 2 * 3 - 4`
+    Add `1 + 2 * 3`
+      Number `1`
+      Multiply `2 * 3`
+        Number `2`
+        Number `3`
+    Number `4`

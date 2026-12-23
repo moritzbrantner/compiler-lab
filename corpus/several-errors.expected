@@ -1,0 +1,15 @@
+PARSE101: expected binding name
+ --> 1:5
+  |
+1 | let = 1;
+  |     ^
+PARSE102: expected `=`
+ --> 2:9
+  |
+2 | let two 2;
+  |         ^
+PARSE103: expected `;`
+ --> 4:1
+  |
+4 | let ok = 4;
+  | ^^^

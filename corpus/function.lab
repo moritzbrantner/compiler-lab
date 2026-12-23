@@ -1,0 +1,4 @@
+fn area(width: number, height: number) -> number {
+    let border = 2 * 1; // both sides
+    return (width - border) * (height - border);
+}

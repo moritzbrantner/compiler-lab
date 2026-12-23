@@ -11,7 +11,7 @@ The lab progresses one compiler boundary at a time. Each slice should remain sma
 
 - [x] **2.1 Expression parser** — span-backed literals and names, grouping, prefix operators and left-associative arithmetic with explicit Pratt binding powers and fail-closed diagnostics.
 - [x] **2.2 Statement/function parser** — bindings, returns, expression statements, nested blocks and typed function signatures with compact ID/range storage and deterministic recovery boundaries.
-- [ ] **2.3 Parser corpus** — valid/invalid fixtures, exact diagnostics and replayable parse fingerprints.
+- [x] **2.3 Parser corpus** — valid/invalid programs in `corpus/` with their exact printed tree or diagnostics, plus generated programs.
 
 ## Stage 3 — AST and semantic analysis
 
@@ -43,4 +43,4 @@ The lab progresses one compiler boundary at a time. Each slice should remain sma
 - Do not make snapshots, pretty-printed forms or full-representation clones part of ordinary compilation; materialize them only when explicitly requested for diagnostics, debugging or persistence.
 - Before imposing runtime budgets, instrument multiplicative costs: bytes copied, nodes/tokens materialized, pass visits and repeated analyses.
 - Every compiler stage must be deterministic, replayable and independently testable.
-- GitHub Pages presents project/evidence state through `github-pages-template`; it does not become an authority for compiler semantics or performance verdicts.
+- The website shows what the compiler reports; it does not become an authority for compiler semantics or performance verdicts.

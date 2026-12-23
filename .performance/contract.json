@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "suite": "compiler-lab/token-cost",
+  "description": "What tokens keep and copy, and how many binding-power decisions the parser makes. Every value is a count or a size on a 64-bit target and must equal the committed results exactly.",
+  "scenarios": [
+    {
+      "id": "short-names",
+      "kind": "common",
+      "description": "Generated functions whose names have one character.",
+      "dimensions": {
+        "functions": "8+16+32+64+128",
+        "implementations": "spans+copies"
+      },
+      "correctnessEvidence": [
+        "the program parses without errors",
+        "both methods hold the same tokens"
+      ],
+      "metrics": [
+        {
+          "name": "token_bytes",
+          "unit": "bytes",
+          "direction": "lower",
+          "signal": "operation-count",
+          "blocking": true
+        },
+        {
+          "name": "copied_bytes",
+          "unit": "bytes",
+          "direction": "lower",
+          "signal": "operation-count",
+          "blocking": true
+        },
+        {
+          "name": "decisions",
+          "unit": "decisions",
+          "direction": "lower",
+          "signal": "operation-count",
+          "blocking": true
+        }
+      ]
+    },
+    {
+      "id": "long-names",
+      "kind": "scaling",
+      "description": "The same functions with names of 22 to 25 characters.",
+      "dimensions": {
+        "functions": "8+16+32+64+128",
+        "implementations": "spans+copies"
+      },
+      "correctnessEvidence": [
+        "the program parses without errors",
+        "both methods hold the same tokens"
+      ],
+      "metrics": [
+        {
+          "name": "token_bytes",
+          "unit": "bytes",
+          "direction": "lower",
+          "signal": "operation-count",
+          "blocking": true
+        },
+        {
+          "name": "copied_bytes",
+          "unit": "bytes",
+          "direction": "lower",
+          "signal": "operation-count",
+          "blocking": true
+        },
+        {
+          "name": "decisions",
+          "unit": "decisions",
+          "direction": "lower",
+          "signal": "operation-count",
+          "blocking": true
+        }
+      ]
+    }
+  ]
+}

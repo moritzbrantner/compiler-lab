@@ -15,7 +15,7 @@ type Shown = {
 };
 
 const parser = "How a compiler reads a program";
-const costs = "What copying words costs";
+const benchmarks = "What copying words costs";
 const program = (pressed: string, says?: string, errors?: string[]): Shown => ({
   heading: parser,
   pressed,
@@ -53,8 +53,8 @@ export const addresses: Record<string, Shown> = {
   "/?example=unknown-character": program("Unknown character", undefined, ["LEX001", "PARSE101"]),
   [own]: { heading: parser, says: "Formed Multiply: x * (y + 1)" },
   [`${own}&step=1`]: { heading: parser, says: "Formed Name: x" },
-  "/costs/": { heading: costs, pressed: "Short names" },
-  "/costs/?workload=long-names": { heading: costs, pressed: "Long names" },
+  "/benchmarks/": { heading: benchmarks, pressed: "Short names" },
+  "/benchmarks/?workload=long-names": { heading: benchmarks, pressed: "Long names" },
 };
 
 export type Event =
@@ -65,7 +65,7 @@ export type Event =
 
 export const events: Event[] = [
   { type: "OPEN", link: "Parser", to: "/" },
-  { type: "OPEN", link: "Costs", to: "/costs/" },
+  { type: "OPEN", link: "Benchmarks", to: "/benchmarks/" },
   ...Object.entries(addresses)
     .filter(([address, { pressed }]) => pressed && !address.includes("step="))
     .map(([to, { pressed }]) => ({ type: "PICK" as const, button: pressed!, to })),

@@ -6,7 +6,10 @@ import { SiteFrame } from "../components/site-frame";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "CRDT Lab", template: "%s | CRDT Lab" },
+  metadataBase: new URL("https://moritzbrantner.github.io"),
+  title: { default: "Compiler Lab", template: "%s | Compiler Lab" },
+  openGraph: { type: "website", siteName: "Compiler Lab" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

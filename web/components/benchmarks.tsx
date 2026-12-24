@@ -19,6 +19,7 @@ import { Suspense } from "react";
 
 import {
   type Measure,
+  type Method,
   type Row,
   type Workload,
   methods,
@@ -31,9 +32,14 @@ import { useQuery } from "../lib/query";
 const source = "https://github.com/moritzbrantner/compiler-lab/blob/main/examples/performance.rs";
 const number = new Intl.NumberFormat("en");
 
+/** Lets all columns fit on a phone. */
+const narrow = "max-sm:px-2 max-sm:whitespace-normal";
+
 const count = (id: keyof Row, header: string): TableColumnDef<Row> => ({
   id,
   header,
+  headerClassName: narrow,
+  cellClassName: narrow,
   accessor: id,
   align: "end",
   cell: ({ value }) => number.format(Number(value)),
@@ -44,7 +50,8 @@ const columns: TableColumnDef<Row>[] = [
     id: "method",
     header: "Method",
     accessor: (row) => methods.find(({ id }) => id === row.method)?.label,
-    cellClassName: "whitespace-nowrap",
+    headerClassName: narrow,
+    cellClassName: `whitespace-nowrap ${narrow}`,
   },
   count("functions", "Functions"),
   count("tokens", "Tokens"),
@@ -72,7 +79,7 @@ function BenchmarkView({ id, show }: { id?: string | null; show(id: string | und
   return (
     <PageContent>
       <PageHeader>
-        <div>
+        <div className="grid gap-2">
           <PageTitle>What copying words costs</PageTitle>
           <PageDescription>
             A compiler can copy every word out of the source, or only remember where it is. Both
@@ -92,7 +99,9 @@ function BenchmarkView({ id, show }: { id?: string | null; show(id: string | und
           </Button>
         ))}
       </div>
-      <p>{workloadLabels[workload.id]?.description}</p>
+      <p className="max-w-3xl">
+        {workloadLabels[workload.id]?.description} <Difference workload={workload} />
+      </p>
       <SectionGrid columns="two">
         {measures.map((measure) => (
           <Surface key={measure.id} aria-label={measure.label} className="grid content-start gap-4">
@@ -117,10 +126,25 @@ function BenchmarkView({ id, show }: { id?: string | null; show(id: string | und
         These are exact sizes on a 64-bit computer, not timings, and every change to the code must
         reproduce them. The copying method exists only for this comparison.{" "}
         <a className="underline" href={source}>
-          Read the workload
+          Read the code that counts them
         </a>
       </p>
     </PageContent>
+  );
+}
+
+/** Says what the charts show at the largest size. */
+function Difference({ workload }: { workload: Workload }) {
+  const largest = Math.max(...workload.results.map((row) => row.functions));
+  const kept = (method: Method) =>
+    workload.results.find((row) => row.functions === largest && row.method === method)!.token_bytes;
+  const times = (kept("copies") / kept("spans")).toFixed(1);
+  return (
+    <>
+      For {largest} functions, copying the words keeps {number.format(kept("copies"))} bytes.
+      Remembering their places keeps {number.format(kept("spans"))}, so copying takes {times} times
+      as much.
+    </>
   );
 }
 

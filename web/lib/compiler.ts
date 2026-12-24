@@ -2,9 +2,12 @@ import init, { analyze } from "../wasm/compiler_lab_wasm.js";
 
 let ready: Promise<unknown> | undefined;
 
-/** Loads the Rust compiler once. It makes every decision shown on the site. */
+/** Loads the Rust compiler once. It makes every decision shown on the site. A failed load can be tried again. */
 export function loadCompiler() {
-  ready ??= init();
+  ready ??= init().catch((cause: unknown) => {
+    ready = undefined;
+    throw cause;
+  });
   return ready;
 }
 

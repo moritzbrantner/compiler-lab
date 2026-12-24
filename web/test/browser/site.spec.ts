@@ -33,6 +33,28 @@ test("each step marks its text and fades what is not formed yet", async ({ page 
   await expect(faint).toHaveText([/^Statement/, /^Subtract/, /^Add/, /^Multiply/, /^Number4/]);
 });
 
+test("a step that forms a value marks its line in the tree", async ({ page }) => {
+  await page.goto("./");
+  const marked = page.getByRole("region", { name: "Tree" }).locator('[aria-current="step"]');
+  await expect(marked).toHaveText([/^Subtract/]);
+  await page.getByRole("button", { name: "First step" }).click();
+  await expect(marked).toHaveText([/^Number1/]);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(marked).toHaveCount(0);
+});
+
+test("a compiler that does not load says so and can be tried again", async ({ page }) => {
+  await page.route("**/*.wasm", (route) => route.abort());
+  await page.goto("./");
+  await expect(page.getByRole("alert").filter({ hasText: "did not load" })).toBeVisible();
+  await page.unroute("**/*.wasm");
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByRole("status")).toHaveText("Formed Subtract: 1 + 2 * 3 - 4");
+  // The browser itself reports the blocked file. Any other error is a real one.
+  const other = problems.get(page)!.filter((text) => !text.includes("Failed to load resource"));
+  problems.set(page, other);
+});
+
 test("typed text is shown as text and marked at the right place", async ({ page }) => {
   await page.goto("./");
   const box = page.getByRole("textbox", { name: "Source" });

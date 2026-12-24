@@ -33,6 +33,10 @@ const own = "/?source=x+*+%28y+%2B+1%29%3B";
 export const addresses: Record<string, Shown> = {
   "/": program("Times before plus", "Formed Subtract: 1 + 2 * 3 - 4"),
   "/?step=1": program("Times before plus", "Formed Number: 1"),
+  "/?step=2": program(
+    "Times before plus",
+    "+ has strength 1 and 0 is enough here, so it takes the value before it.",
+  ),
   "/?example=left-to-right": program("Left to right", "Formed Subtract: 8 - 3 - 1"),
   "/?example=left-to-right&step=1": program("Left to right", "Formed Number: 8"),
   "/?example=grouping": program("Parentheses", "Formed Multiply: -(value + 2) * +3"),
@@ -61,6 +65,7 @@ export type Event =
   | { type: "OPEN"; link: string; to: string }
   | { type: "PICK"; button: string; to: string }
   | { type: "FIRST STEP" | "LAST STEP" | "BACK" | "FORWARD" | "RELOAD" }
+  | { type: "PRESS FIRST STEP" | "PRESS NEXT" | "PRESS PREVIOUS" }
   | { type: "TYPE PROGRAM"; to: string };
 
 export const events: Event[] = [
@@ -71,6 +76,9 @@ export const events: Event[] = [
     .map(([to, { pressed }]) => ({ type: "PICK" as const, button: pressed!, to })),
   { type: "FIRST STEP" },
   { type: "LAST STEP" },
+  { type: "PRESS FIRST STEP" },
+  { type: "PRESS NEXT" },
+  { type: "PRESS PREVIOUS" },
   { type: "BACK" },
   { type: "FORWARD" },
   { type: "RELOAD" },
@@ -83,7 +91,7 @@ const depth = 4;
 type Context = { history: string[]; at: number };
 const address = ({ history, at }: Context) => history[at]!;
 const path = (to: string) => to.split("?")[0]!;
-const withoutStep = (to: string) => to.replace(/[?&]step=1$/, "");
+const withoutStep = (to: string) => to.replace(/[?&]step=\d$/, "");
 const withFirstStep = (to: string) => `${to}${to.includes("?") ? "&" : "?"}step=1`;
 
 function visit(context: Context, to: string): Context {
@@ -123,6 +131,20 @@ export const machine = site.createMachine({
     "LAST STEP": {
       guard: ({ context }) => address(context).includes("step="),
       actions: move((context) => replace(context, withoutStep(address(context)))),
+    },
+    "PRESS FIRST STEP": {
+      guard: ({ context }) =>
+        !!addresses[address(context)]!.says && !address(context).endsWith("step=1"),
+      actions: move((context) => replace(context, withFirstStep(withoutStep(address(context))))),
+    },
+    // One program is enough to follow the buttons between two neighbouring steps.
+    "PRESS NEXT": {
+      guard: ({ context }) => address(context) === "/?step=1",
+      actions: move((context) => replace(context, "/?step=2")),
+    },
+    "PRESS PREVIOUS": {
+      guard: ({ context }) => address(context) === "/?step=2",
+      actions: move((context) => replace(context, "/?step=1")),
     },
     BACK: {
       guard: ({ context }) => context.at > 0,

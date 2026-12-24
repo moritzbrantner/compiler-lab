@@ -19,6 +19,12 @@ async function act(page: Page, event: Event) {
       return page.getByRole("slider").press("Home");
     case "LAST STEP":
       return page.getByRole("slider").press("End");
+    case "PRESS FIRST STEP":
+      return page.getByRole("button", { name: "First step" }).click();
+    case "PRESS NEXT":
+      return page.getByRole("button", { name: "Next", exact: true }).click();
+    case "PRESS PREVIOUS":
+      return page.getByRole("button", { name: "Previous", exact: true }).click();
     case "BACK":
       return page.goBack();
     case "FORWARD":

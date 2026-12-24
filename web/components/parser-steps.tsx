@@ -12,6 +12,13 @@ import {
 } from "@moritzbrantner/ui/components/stable/table";
 import { Textarea } from "@moritzbrantner/ui/components/stable/textarea";
 import {
+  LoadingState,
+  StateView,
+  StateViewActions,
+  StateViewDescription,
+  StateViewTitle,
+} from "@moritzbrantner/ui/patterns";
+import {
   PageContent,
   PageDescription,
   PageHeader,
@@ -23,7 +30,15 @@ import {
   SurfaceHeader,
   SurfaceTitle,
 } from "@moritzbrantner/ui/shell";
-import { type FormEvent, Suspense, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  type FormEvent,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import {
   type Analysis,
@@ -68,18 +83,23 @@ function ParserView({ examples, query, show }: Props) {
     : { example: example === examples[0] ? undefined : example.id };
 
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState<string>();
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    setFailed(false);
     loadCompiler().then(
       () => setLoaded(true),
-      (cause: unknown) => setError(`The Rust module did not load: ${String(cause)}`),
+      () => setFailed(true),
     );
   }, []);
+  useEffect(load, [load]);
   const analysis = useMemo(() => (loaded ? analyzeSource(source) : undefined), [loaded, source]);
 
   const last = Math.max(0, (analysis?.steps.length ?? 1) - 1);
   const step = readStep(query?.get("step"), last);
   const current = analysis?.steps[step];
+
+  const showStep = (next: number) =>
+    show({ ...program, step: next === last ? undefined : String(next + 1) }, "replace");
 
   const readProgram = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -94,11 +114,12 @@ function ParserView({ examples, query, show }: Props) {
   return (
     <PageContent>
       <PageHeader>
-        <div>
+        <div className="grid gap-2">
           <PageTitle>How a compiler reads a program</PageTitle>
           <PageDescription>
             The parser turns text into a tree. Each operator has a strength, and comparing strengths
-            decides which values belong together.
+            decides which values belong together. Pick an example or write your own program, then go
+            through the decisions one step at a time.
           </PageDescription>
         </div>
       </PageHeader>
@@ -114,16 +135,14 @@ function ParserView({ examples, query, show }: Props) {
           </Button>
         ))}
       </div>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
       <SectionGrid columns="two">
         <Surface aria-label="Program" className="grid content-start gap-4">
           <SurfaceHeader>
             <SurfaceTitle>Program</SurfaceTitle>
-            <SurfaceDescription>Change it and read it again.</SurfaceDescription>
+            <SurfaceDescription>
+              Change it and read it again. The language has whole numbers, names, + - * / and
+              parentheses, and the words let, fn and return. Most statements end with a semicolon.
+            </SurfaceDescription>
           </SurfaceHeader>
           <SurfaceContent>
             <form onSubmit={readProgram} className="grid justify-items-start gap-3">
@@ -139,7 +158,7 @@ function ParserView({ examples, query, show }: Props) {
                 autoComplete="off"
                 autoCapitalize="off"
                 defaultValue={source}
-                className="font-mono text-sm"
+                className="font-mono text-base md:text-sm"
               />
               <Button type="submit" disabled={!loaded}>
                 Read this program
@@ -154,7 +173,23 @@ function ParserView({ examples, query, show }: Props) {
           </SurfaceHeader>
           <SurfaceContent className="grid content-start gap-4">
             <Source source={source} analysis={analysis} mark={current?.place} />
-            {analysis?.steps.length === 0 ? (
+            {failed ? (
+              <StateView variant="error" size="sm">
+                <StateViewTitle>The compiler did not load</StateViewTitle>
+                <StateViewDescription>
+                  It is a WebAssembly file that runs in your browser. Without it there are no steps
+                  to show. Check your connection, or try another browser.
+                </StateViewDescription>
+                <StateViewActions>
+                  <Button onClick={load}>Try again</Button>
+                </StateViewActions>
+              </StateView>
+            ) : !analysis ? (
+              <>
+                <LoadingState size="sm" label="Loading the compiler" />
+                <noscript>This page needs JavaScript to run the compiler in your browser.</noscript>
+              </>
+            ) : analysis.steps.length === 0 ? (
               <p>The parser found no expression to decide about.</p>
             ) : (
               <>
@@ -168,17 +203,30 @@ function ParserView({ examples, query, show }: Props) {
                     max={last}
                     step={1}
                     value={[step]}
-                    disabled={!analysis}
-                    onValueChange={([value = last]) =>
-                      show(
-                        { ...program, step: value === last ? undefined : String(value + 1) },
-                        "replace",
-                      )
-                    }
+                    onValueChange={([value = last]) => showStep(value)}
                   />
                 </div>
+                <div role="group" aria-label="Steps" className="flex flex-wrap gap-2">
+                  <Button variant="outline" disabled={step === 0} onClick={() => showStep(0)}>
+                    First step
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={step === 0}
+                    onClick={() => showStep(step - 1)}
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={step === last}
+                    onClick={() => showStep(step + 1)}
+                  >
+                    Next
+                  </Button>
+                </div>
                 <p role="status" className="min-h-12 break-words">
-                  {current ? describeStep(current) : "Loading the Rust module"}
+                  {current ? describeStep(current) : null}
                 </p>
               </>
             )}
@@ -208,7 +256,7 @@ function Source(props: { source: string; analysis?: Analysis; mark?: Place }) {
     return [...parts, source.slice(at, to)];
   };
   return (
-    <pre className="overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-sm leading-relaxed">
+    <pre className="break-words whitespace-pre-wrap rounded-md border border-border bg-background p-3 font-mono text-sm leading-relaxed">
       {mark ? (
         <>
           {paint(0, mark.start)}
@@ -228,6 +276,7 @@ function Result({ analysis, step }: { analysis: Analysis; step: number }) {
   const { tree, problems, tokens, bytes, steps } = analysis;
   const isFormed = (entry: Step) => entry.type === "formed";
   const formed = steps.slice(0, step + 1).filter(isFormed).length;
+  const newest = steps[step]?.type === "formed" ? formed - 1 : undefined;
   const complete = step >= steps.length - 1;
   return (
     <>
@@ -236,7 +285,7 @@ function Result({ analysis, step }: { analysis: Analysis; step: number }) {
           <SurfaceHeader>
             <SurfaceTitle>Tree</SurfaceTitle>
             <SurfaceDescription>
-              Faint lines are not formed yet at the step you picked.
+              A step that forms a value marks its line. Faint lines are not formed yet.
             </SurfaceDescription>
           </SurfaceHeader>
           <SurfaceContent>
@@ -247,8 +296,11 @@ function Result({ analysis, step }: { analysis: Analysis; step: number }) {
                   <li
                     key={index}
                     data-formed={ready}
-                    className="flex min-w-0 gap-3 data-[formed=false]:opacity-40"
-                    style={{ paddingInlineStart: `${Math.min(row.depth, 12) * 1.25}rem` }}
+                    aria-current={
+                      newest !== undefined && row.expression === newest ? "step" : undefined
+                    }
+                    className="flex min-w-0 gap-3 rounded-sm ps-[calc(var(--depth)*0.75rem)] aria-[current=step]:bg-primary/25 data-[formed=false]:opacity-50 sm:ps-[calc(var(--depth)*1.25rem)]"
+                    style={{ "--depth": Math.min(row.depth, 12) } as CSSProperties}
                   >
                     <span className="shrink-0 font-medium">{row.label}</span>
                     <code className="truncate text-muted-foreground">

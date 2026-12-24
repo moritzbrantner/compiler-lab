@@ -47,6 +47,27 @@ test("typed text is shown as text and marked at the right place", async ({ page 
   await expect(page.getByRole("region", { name: "Errors" })).toContainText("nested too deeply");
 });
 
+test("every page names this lab in its tab and its link preview", async ({ page, request }) => {
+  for (const [address, title] of [
+    ["./", "Compiler Lab"],
+    ["benchmarks/", "Benchmarks | Compiler Lab"],
+  ] as const) {
+    await page.goto(address);
+    await expect(page).toHaveTitle(title);
+    const content = (name: string) =>
+      page.locator(`meta[property="${name}"]`).getAttribute("content");
+    expect(await content("og:title")).toBe(title);
+    expect(await content("og:description")).toBe(
+      await page.locator('meta[name="description"]').getAttribute("content"),
+    );
+    const image = new URL((await content("og:image"))!);
+    const icon = await page.locator('link[rel="icon"]').getAttribute("href");
+    for (const file of [image.pathname, icon!]) {
+      expect((await request.get(file)).ok(), file).toBe(true);
+    }
+  }
+});
+
 test("the page links to the other labs", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Labs" }).click();

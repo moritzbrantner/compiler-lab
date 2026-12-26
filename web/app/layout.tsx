@@ -1,16 +1,11 @@
-import { showcaseThemeScript } from "@moritzbrantner/ui/server";
+import { labCatalog, showcaseMetadata, showcaseThemeScript } from "@moritzbrantner/ui/server";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { SiteFrame } from "../components/site-frame";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://moritzbrantner.github.io"),
-  title: { default: "Compiler Lab", template: "%s | Compiler Lab" },
-  openGraph: { type: "website", siteName: "Compiler Lab" },
-  twitter: { card: "summary_large_image" },
-};
+export const metadata: Metadata = showcaseMetadata(labCatalog, "compiler-lab");
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
